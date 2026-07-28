@@ -8,5 +8,15 @@
   static + DHCP IP, TCP client/server talking to a Processing desktop app.
 - Repo set up. Scope: MPU6050 tilt -> complementary filter -> P/PID -> servo,
   single axis. Wi-Fi telemetry last.
-- Next: breadboard MPU6050, print tilt (degrees) over Serial. Then wiring ->
-  mounting -> control loop.
+
+## 2026-07-27
+
+- Added ROADMAP.md (milestone checklist; “what’s next” lives there, not in this log).
+- MPU6050 on breadboard (SDA 13, SCL 14); `src/self_leveling` prints accel tilt over Serial.
+  Board flat/horizontal on table: ~0.5° x, ~-3° y. Tip forward → y up; back → y down;
+  left → x down; right → x up.
+
+## 2026-07-28
+
+- Boot-time servo test: wired SG90-style servo to 5V/GND and signal on GPIO 25; about 90° rotation starting from center -> right -> center -> left -> center.
+- Saved current shared-board setup photo as `wiring/setup_mpu6050_servo.jpeg`; documented pins in `wiring/pins.md`.

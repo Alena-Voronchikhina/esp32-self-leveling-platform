@@ -5,7 +5,8 @@ feedback control: an MPU6050 IMU measures tilt, and an ESP32 drives a servo
 to keep the platform level in real time. Firmware is C++ (Arduino-ESP32,
 built with the Arduino IDE).
 
-Work in progress — [LOG.md](LOG.md) tracks the build as it happens.
+Work in progress — [LOG.md](LOG.md) tracks the build;
+[ROADMAP.md](ROADMAP.md) is the milestone checklist.
 
 ## How it works
 
@@ -31,4 +32,6 @@ and steady-state error.
 ## Repo layout
 
 - `src/` — firmware
-- `wiring/` — wiring and pins
+- `wiring/` — wiring photos and pin notes
+- `ROADMAP.md` — what to build next (in order)
+- `LOG.md` — build history
