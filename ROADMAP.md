@@ -7,8 +7,8 @@ Do not start a later checkbox until the current phase's "done when" is true.
 
 - [x] Breadboard MPU6050, print tilt (degrees) over Serial
 - [x] `wiring/pins.md` + photo once servo + IMU share a board
-- [ ] Mount MPU6050 on a small platform glued to the **servo horn**
-- [ ] Core loop: tilt → **P-control** → servo
+- [x] Mount MPU6050 on a small platform glued to the **servo horn**
+- [x] Core loop: tilt → **P-control** → servo
   - **Done when:** tip the base by hand, platform visibly stays level
 
 ## After core levels (in order)
