@@ -1,8 +1,9 @@
 # Pin mapping: MPU6050 + SG90 servo
 
-Photos:
+Media:
 - Breadboard wiring: `wiring/setup_mpu6050_servo.jpeg`
 - Horn mount (P-control demo): `wiring/mount_mpu_horn.jpeg`
+- Leveling demo: `wiring/movement_mpu6050_servo.mp4`
 
 ## MPU6050 (I2C)
 - `SDA` -> `ESP32 GPIO 13`
