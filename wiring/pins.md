@@ -1,6 +1,8 @@
 # Pin mapping: MPU6050 + SG90 servo
 
-Reference: current setup photo: `wiring/setup_mpu6050_servo.jpeg`
+Photos:
+- Breadboard wiring: `wiring/setup_mpu6050_servo.jpeg`
+- Horn mount (P-control demo): `wiring/mount_mpu_horn.jpeg`
 
 ## MPU6050 (I2C)
 - `SDA` -> `ESP32 GPIO 13`
@@ -15,3 +17,4 @@ Reference: current setup photo: `wiring/setup_mpu6050_servo.jpeg`
 
 ## Notes
 - Servo `GND` must be shared with ESP32 `GND` (breadboard ground rail).
+- IMU is mounted on the servo horn (platform); tip the servo body / base to test leveling.
