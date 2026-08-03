@@ -24,6 +24,6 @@ left → x down; right → x up.
 ## 2026-08-03
 
 - Mounted MPU6050 on servo horn (servo body on its side); single-axis P-control on `tilt_x`.
-  Photo: `wiring/mount_mpu_horn.jpeg`.
+  Photo: `wiring/mount_mpu_horn.jpeg`. Demo: `wiring/movement_mpu6050_servo.mp4`.
 - Reversed `K_P` sign to fix same-direction tracking. Tuned for less horn shake: `K_P=-1.5`, EMA `0.13`, and a `1.0°` deadband so the servo ignores small near-level error. Serial `p` pauses the loop.
 
