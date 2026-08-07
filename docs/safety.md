@@ -7,23 +7,21 @@ lists a small recommended path that fits the existing loop.
 
 ## Sensor dropouts
 
-**In code today:** The loop always calls `mpu6050.update()` and trusts
-`getAccX/Y/Z()`. There is no I2C ACK check, timeout, or accel-magnitude sanity
-gate. A disconnected or wedged IMU will keep feeding bad tilt into the P-loop.
+**In code today:** After `mpu6050.update()`, `accelSamplePlausible(ax, ay, az)`
+rejects samples whose accel magnitude is outside `[ACC_MAG_MIN_G, ACC_MAG_MAX_G]`
+(0.4–1.6 g). On a bad sample the loop holds `tilt_filt_deg` / `servo_cmd_deg`
+(early `return`); after `BAD_SAMPLE_HOLD_N` consecutive failures it prints
+`SENSOR_BAD`. There is still no low-level I2C ACK/timeout API — this is a
+signal-plausibility gate, not a bus-error driver.
 
 **Related bring-up:** `src/mpu_axis_check` prints raw accel/gyro so a dead bus
-shows up as stuck/zero readings during bench check — not a runtime guard.
+shows up as stuck/zero readings during bench check.
 
-**Recommended handling (fits this sketch):**
+**Further hardening (optional):**
 
-1. After reading `ax, ay, az`, compute `amag = sqrt(ax²+ay²+az²)`.
-2. If `amag` is outside a plausible gravity band (e.g. not near 1 g ± margin),
-   treat the sample as bad: keep `tilt_filt_deg` and `servo_cmd_deg` unchanged
-   (or command `SERVO_CENTER` after N consecutive bad samples).
-3. Optionally print `SENSOR_BAD` on Serial for the tuning log.
-
-A lightweight stub for this lives in `self_leveling.ino` as
-`accelSamplePlausible()` / `bad_sample_streak` (hold-last-command on dropout).
+1. Command `SERVO_CENTER` (or detach) after a longer bad-sample streak.
+2. Add Wire/I2C timeout if the board package exposes one for this bus.
+3. Log a CSV flag once Wi-Fi telemetry lands on the roadmap.
 
 ## Actuator saturation
 
@@ -49,11 +47,13 @@ further disturbance in that direction.
 
 ## Brownout / power behavior
 
-**In code today:** No application-level brownout hook, brownout detector config,
-or `esp_reset_reason()` check. Servo is powered from **5V**, IMU from **3.3V**,
-with shared GND ([wiring/pins.md](../wiring/pins.md)).
+**In code today:** Boot prints `reset_reason=...` via `esp_reset_reason()` /
+`resetReasonStr()` (`esp_system.h`), including `ESP_RST_BROWNOUT`. There is no
+custom brownout-detector threshold config or post-brownout recovery policy
+beyond the normal setup (servo sweep → center). Servo is powered from **5V**,
+IMU from **3.3V**, with shared GND ([wiring/pins.md](../wiring/pins.md)).
 
-**Hardware reality (bench, not claimed in firmware):** Hobby servos can draw
+**Hardware reality (bench, not claimed as measured):** Hobby servos can draw
 stall current that dips a weak USB/5V rail; the ESP32 may reset or glitch I2C
 if the supply sags. This project has not logged brownout events yet.
 
@@ -61,16 +61,13 @@ if the supply sags. This project has not logged brownout events yet.
 
 1. Power the servo from a supply that can handle stall current; keep ESP32 GND
    common with servo GND (already required in pin notes).
-2. On boot, print reset reason once (`esp_reset_reason()`) so serial captures
-   distinguish power resets from intentional reloads.
+2. Use the boot `reset_reason` line in Serial captures to distinguish power
+   resets (`BROWNOUT` / `POWERON`) from intentional reloads (`SW`).
 3. After unexpected reset, re-run the existing center sweep only if safe for the
    mount; otherwise attach and go straight to `SERVO_CENTER`.
 4. Optional later: LED/buzzer alarm path from the roadmap for persistent large
    tracking error (orthogonal to brownout, but useful when power recovers into
    a tipped platform).
-
-A boot-time reset-reason print stub is included in `self_leveling.ino` when
-building with Arduino-ESP32 (`esp_system.h`).
 
 ## Operator pause (benign fail-safe)
 
