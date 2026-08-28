@@ -1,37 +1,64 @@
 # ESP32 Self-Leveling Platform
 
-A single-axis self-stabilizing platform I'm building to get hands-on with
-feedback control: an MPU6050 IMU measures tilt, and an ESP32 drives a servo
-to keep the platform level in real time. Firmware is C++ (Arduino-ESP32,
-built with the Arduino IDE).
+A work-in-progress single-axis platform that uses an MPU6050 and an ESP32 to
+drive a servo toward level. The firmware is C++ for Arduino-ESP32 and is built
+with the Arduino IDE.
 
-Work in progress — [LOG.md](LOG.md) tracks the build;
-[ROADMAP.md](ROADMAP.md) is the milestone checklist.
+## Demo
 
-## How it works
+[![Open the 13-second self-leveling demo](wiring/mount_mpu_horn.jpeg)](wiring/demo_self_leveling.mp4)
 
-1. Read tilt from the MPU6050 over I2C
-2. Fuse accelerometer + gyro with a complementary filter to get a stable angle
-3. A control loop (P first, then PID) computes the servo correction
-4. The servo drives the platform back to level
-5. LED + buzzer alarm if tilt error stays above threshold
-6. Telemetry streams over Wi-Fi, logged to CSV; a Python script plots tracking
-   error for tuning
+**[Watch the self-leveling demo (MP4)](wiring/demo_self_leveling.mp4)**
 
-Target: holds level under hand-tilt, with measured settle time, overshoot,
-and steady-state error.
+The demo shows the current P-controlled prototype responding while the base is
+tilted by hand. It is a qualitative hardware demo, not a measured performance
+test.
 
-## Hardware
+## Current implementation
+
+1. Read MPU6050 accelerometer data over I2C
+2. Compute single-axis tilt from the gravity vector
+3. Smooth the tilt estimate with an exponential moving average (EMA)
+4. Apply proportional control outside a 1° deadband
+5. Send the constrained command to an SG90-class servo over PWM
+6. Repeat after a 50 ms delay (approximately 20 Hz, excluding execution time)
+
+The firmware prints raw tilt, filtered tilt, and servo command data over Serial.
+Typing `p` pauses or resumes control.
+
+## Status and scope
+
+Implemented on `main`: breadboard wiring, horn-mounted MPU6050,
+accelerometer-based tilt, EMA smoothing, P-control, deadband, Serial output,
+and PWM servo actuation.
+
+Planned but not yet implemented: complementary accelerometer/gyroscope
+filtering, PID, measured settle time/overshoot/steady-state error, LED/buzzer
+alerts, Wi-Fi telemetry, CSV logging, and Python plots. See
+[ROADMAP.md](ROADMAP.md) for the milestone order and [LOG.md](LOG.md) for the
+build history.
+
+## Hardware and wiring
 
 - Freenove ESP32-WROVER
 - MPU6050 accelerometer/gyroscope module
 - SG90-class hobby servo
-- LED + buzzer (error alarm)
-- Breadboard, jumper wires
+- Breadboard and jumper wires
 
-## Repo layout
+The MPU6050 uses GPIO 13/14 for I2C, and the servo signal uses GPIO 25. See
+[wiring/pins.md](wiring/pins.md) for the complete pin mapping and wiring notes.
 
-- `src/` — firmware
-- `wiring/` — wiring photos and pin notes
-- `ROADMAP.md` — what to build next (in order)
+## Run the firmware
+
+1. Install the ESP32 Arduino core, `MPU6050_tockn`, and `ESP32Servo` in the
+   Arduino IDE.
+2. Open `src/self_leveling/self_leveling.ino`.
+3. Select the matching ESP32-WROVER board and upload the sketch.
+4. Open Serial Monitor at 115200 baud to inspect tilt and servo commands.
+
+## Repository layout
+
+- `src/` — Arduino firmware and hardware checks
+- `wiring/` — demo, wiring photos, and pin notes
+- `ROADMAP.md` — ordered implementation milestones
 - `LOG.md` — build history
